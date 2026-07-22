@@ -1,0 +1,9 @@
+valid_morphology_groups: [point, line, generic, ignore]
+unknown_class_policy: generic
+class_to_morphology:
+  bubble: generic
+  crack: line
+  dots: point
+  number: ignore
+  other-defect: generic
+  scratch: line

@@ -1,0 +1,7 @@
+ultralytics==8.4.90
+torch
+torchvision
+opencv-python
+numpy
+PyYAML
+tqdm

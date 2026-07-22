@@ -1,0 +1,104 @@
+stage: stage1_roi_geometry_full_frame
+
+paths:
+  dataset_yaml: ../../data/raw/data.yaml
+  labels_root: ../../data/raw
+  morphology_mapping: morphology_mapping.yaml
+  output_dir: ../../data/stage1_output
+
+dataset:
+  splits: [train, valid, test]
+  image_extensions: [.jpg, .jpeg, .png, .bmp, .tif, .tiff]
+  recursive_image_search: true
+
+geometry:
+  preserve_full_frame: true
+  mask_outside_lens: true
+
+mask_extraction:
+  preprocessing:
+    detection_max_dimension: 1200
+    blur_kernel: 7
+    clahe_clip_limit: 2.0
+    clahe_tile_grid: [8, 8]
+  circle:
+    enabled: true
+    canny_low: 30
+    canny_high: 100
+    hough_dp: 1.2
+    hough_min_dist_ratio: 0.35
+    hough_param1: 100
+    hough_param2: 22
+    min_radius_ratio: 0.18
+    max_radius_ratio: 0.42
+    min_center_x_ratio: 0.15
+    max_center_x_ratio: 0.85
+    min_center_y_ratio: 0.15
+    max_center_y_ratio: 0.75
+    max_search_y_ratio: 0.75
+    max_outside_ratio: 0.03
+    target_center_x_ratio: 0.50
+    target_center_y_ratio: 0.45
+    edge_ring_half_width: 2
+    edge_support_weight: 3.0
+    center_weight: 0.8
+    radius_weight: 0.5
+    outside_weight: 2.0
+  ellipse:
+    enabled: true
+    min_radius_ratio: 0.18
+    max_radius_ratio: 0.42
+    max_search_y_ratio: 0.75
+    max_aspect_ratio: 1.75
+    contour_closing_kernel: 7
+    contour_dilation_kernel: 5
+    center_weight: 0.30
+    upper_weight: 0.25
+    aspect_weight: 0.20
+  fallback:
+    closing_kernel: 21
+    min_object_area: 5000
+    max_hole_area: 20000
+  quality:
+    min_area_ratio: 0.06
+    max_area_ratio: 0.45
+    min_edge_support: 0.05
+  inner_mask:
+    erosion_kernel: 25
+    erosion_iterations: 1
+
+crop:
+  enabled: false
+  padding_ratio: 0.0
+  padding_pixels: 0
+
+resize:
+  enabled: false
+
+regions:
+  surrounding_scale_candidates: [1.5, 2.0, 2.5]
+  surrounding_min_valid_pixel_count: 256
+  shared_background:
+    max_patches_per_image: 6
+    patch_sizes:
+      small: [64, 64]
+      medium: [128, 128]
+      large: [256, 256]
+    size_sequence: [large, medium, small, large, medium, small]
+    scale_candidates: [1.0, 0.75, 0.5]
+    minimum_available_ratio: 1.0
+    candidate_stride: 8
+    max_candidates_per_scale: 4000
+    avoid_patch_overlap: true
+
+outputs:
+  overwrite: false
+  lens_mask_dir: lens_mask
+  inner_mask_dir: inner_mask
+  roi_image_dir: roi_image
+  geometry_dir: geometry
+  roi_geometry_csv: roi_geometry.csv
+  roi_annotations_csv: roi_annotations.csv
+  evaluation_regions_csv: evaluation_regions.csv
+  summary_json: stage1_summary.json
+  warning_log: warnings.log

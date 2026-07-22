@@ -1,0 +1,12 @@
+attempt_name: k5_i2
+data_yaml: yolo/configs/data_k5_i2.yaml
+model: yolov8n.pt
+epochs: 100
+imgsz: 2048
+batch: 2
+device: 0
+seed: 42
+workers: 0
+pretrained: true
+patience: 100
+deterministic: true

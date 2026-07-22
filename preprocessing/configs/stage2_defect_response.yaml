@@ -1,0 +1,136 @@
+stage: stage2_defect_response
+
+paths:
+  project_root: ../..
+  outputs_root: ../../data
+  dataset_root: ../../data/raw
+  stage1_output_dir: ../../data/stage1_output
+  stage3_output_dir: ../../data/yolo_inputs
+  stage2_5_history_dir: ../../data/stage2_history
+  output_dir: ../../data/stage2_output
+
+input:
+  geometry_index_filename: roi_geometry.csv
+  source_mode: original_image
+  required_status: success
+  columns:
+    image_id: image_id
+    split: split
+    image_path: image_path
+    lens_mask_path: lens_mask_path
+    inner_mask_path: inner_mask_path
+    source_width: source_width
+    source_height: source_height
+    roi_width: roi_width
+    roi_height: roi_height
+    crop_x1: crop_x1
+    crop_y1: crop_y1
+    crop_x2: crop_x2
+    crop_y2: crop_y2
+    scale_x: scale_x
+    scale_y: scale_y
+    resize_applied: resize_applied
+    status: status
+
+dataset:
+  output_splits: [train, val, test]
+  split_aliases:
+    valid: val
+
+diameter:
+  method: equivalent_area
+
+boundary_suppression:
+  enabled: true
+  hard_zero_width_pixels: 3
+  fade_width_pixels: 12
+
+gaussian:
+  sigma_ratio: 0.025
+  minimum_sigma: 8.0
+  kernel_truncate: 3.0
+  epsilon: 1.0e-6
+
+small_structure:
+  radii: [1, 2, 3]
+
+texture:
+  minimum_window_size: 9
+  window_ratio: 0.008
+  local_std_scale: 32.0
+  base_response_scale: 255.0
+
+normalization:
+  lower_percentile: 1.0
+  upper_percentile: 99.5
+  epsilon: 1.0e-6
+  histogram_bins: 4096
+  response_ranges:
+    base: [0.0, 255.0]
+    small: [0.0, 255.0]
+    texture: [0.0, 1.0]
+
+fusion:
+  base_weight: 0.60
+  small_weight: 0.25
+  texture_weight: 0.15
+
+artifact_removal:
+  low_z: 2.5
+  high_z: 4.0
+  rim_search_width_ratio: 0.04
+  rim_seed_width_ratio: 0.012
+  rim_closing_radius: 2
+  fixture_bottom_region_ratio: 0.18
+  fixture_seed_height_ratio: 0.05
+  fixture_min_area_ratio: 0.005
+  fixture_min_horizontal_span_ratio: 0.25
+  fixture_min_boundary_contact_ratio: 0.08
+  safety_dilation_ratio: 0.003
+
+segmentation:
+  method: hysteresis
+  low_threshold: 0.20
+  high_threshold: 0.40
+  connectivity: 8
+
+component_quality:
+  enabled: true
+  strong_peak_threshold: 30.0
+  minimum_supported_area: 2
+  minimum_integrated_response: 20.0
+  minimum_line_length: 6.0
+  minimum_line_aspect_ratio: 3.0
+
+diagnostic_outputs:
+  enabled: true
+  save_estimated_background: true
+  save_raw_residual_response: true
+  estimated_background_dir: estimated_background
+  raw_residual_response_dir: raw_residual_response
+
+progress:
+  enabled: true
+  show_image_name: true
+  verbose_image_steps: false
+  leave_split_bars: true
+
+performance:
+  cache_train_responses: true
+  cache_directory_name: _cache
+  remove_cache_after_success: true
+  keep_cache_on_failure: true
+  garbage_collect_interval: 50
+  opencv_threads: null
+
+performance_warning:
+  slow_image_seconds: 30.0
+
+outputs:
+  overwrite: true
+  png_compression: 1
+  clean_residual_response_dir: clean_residual_response
+  normalization_parameters_json: normalization_parameters.json
+  summary_json: summary.json
+  warning_log: warnings.log
+  stage2_image_index_csv: stage2_image_index.csv

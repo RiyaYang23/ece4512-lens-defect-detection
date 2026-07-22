@@ -1,0 +1,70 @@
+stage: stage3_morphology_grid
+
+paths:
+  project_root: ../..
+  stage2_output_dir: ../../data/stage2_output
+  output_dir: ../../data/yolo_inputs
+
+input:
+  stage2_index_filename: stage2_image_index.csv
+  stage2_summary_filename: summary.json
+  final_image_directory_name: clean_residual_response
+  required_image_extension: .png
+  required_status: success
+  required_coordinate_mode: source_full_frame
+  columns:
+    image_id: image_id
+    split: split
+    artifact_id: artifact_id
+    original_image_path: original_image_path
+    clean_residual_response_path: clean_residual_response_path
+    inner_mask_path: inner_mask_path
+    source_width: source_width
+    source_height: source_height
+    output_width: output_width
+    output_height: output_height
+    coordinate_mode: coordinate_mode
+    processing_status: processing_status
+
+dataset:
+  # Stage 2 actually uses val; the original YOLO data.yaml uses valid.
+  input_splits: [train, val, test]
+  output_splits: [train, valid, test]
+  split_mapping:
+    train: train
+    val: valid
+    test: test
+  expected_input_counts:
+    train: 179
+    val: 46
+    test: 5
+
+# Keep every non-dilation parameter aligned with the established Stage 3 logic.
+segmentation:
+  method: hysteresis
+  low_threshold: 0.20
+  high_threshold: 0.40
+  connectivity: 8
+
+dilation:
+  kernel_shape: ellipse
+  combinations:
+    - {kernel_size: 5, iterations: 1}
+    - {kernel_size: 5, iterations: 2}
+    - {kernel_size: 5, iterations: 3}
+
+fusion:
+  color_mode: lab_luminance
+  alpha: 0.7
+
+progress:
+  enabled: true
+  leave_bar: true
+
+performance:
+  garbage_collect_interval: 25
+  opencv_threads: null
+
+outputs:
+  image_directory_name: images
+  png_compression: 1

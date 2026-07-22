@@ -1,0 +1,13 @@
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 6
+names: ['bubble', 'crack', 'dots', 'number', 'other-defect', 'scratch']
+
+roboflow:
+  workspace: zixins-workspace-vf4s4
+  project: lens-defects-kki0w-uaoyo
+  version: dataset
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/zixins-workspace-vf4s4/lens-defects-kki0w-uaoyo/dataset/dataset
